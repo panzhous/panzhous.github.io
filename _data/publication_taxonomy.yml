@@ -1,5 +1,5 @@
 # This file controls the filter labels and their display order.
-# Keep these IDs stable because publication.md stores them as metadata.
+# Keep these IDs stable because publications.yml stores them as metadata.
 - id: efficiency-optimization
   label: Efficiency Optimization
   subtopics:

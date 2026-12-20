@@ -2,5 +2,8 @@
   title={Feature Learning via Partial Differential Equation with Applications to Face Recognition},
   author={Cong Fang and Zhenyu Zhao and Pan Zhou and Zhouchen Lin},
   journal={Pattern Recognition},
-  year={2017}
+  volume={69},
+  pages={14--25},
+  year={2017},
+  doi={10.1016/J.PATCOG.2017.03.034}
 }

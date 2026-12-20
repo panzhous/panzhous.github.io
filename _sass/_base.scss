@@ -742,6 +742,138 @@ footer.sticky-bottom {
 
 // Publications
 
+.publication-sequence {
+  counter-reset: publication-number;
+
+  .biblist > li {
+    counter-increment: publication-number;
+
+    &::marker {
+      content: counter(publication-number) ". ";
+    }
+  }
+}
+
+.publication-catalog {
+  .publication-intro,
+  .publication-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+  }
+
+  .publication-intro {
+    justify-content: space-between;
+
+    a {
+      text-decoration: underline;
+    }
+  }
+
+  .publication-legend span {
+    white-space: nowrap;
+  }
+
+  #featured-publications {
+    margin-top: 1.5rem;
+  }
+
+  h2 {
+    margin: 2rem 0 0.75rem;
+  }
+
+  .publication-year {
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .biblist {
+    padding-left: 2.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .biblist > li {
+    margin-bottom: 1.1rem;
+    scroll-margin-top: 5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .publication-title {
+    line-height: 1.35;
+  }
+
+  .publication-authors {
+    margin-top: 0.1rem;
+
+    strong {
+      white-space: nowrap;
+    }
+
+    summary {
+      cursor: pointer;
+    }
+  }
+
+  .publication-legend,
+  .publication-resources,
+  .publication-note {
+    font-size: 0.9rem;
+  }
+
+  .publication-legend sup,
+  .publication-authors sup,
+  .publication-presentation {
+    color: var(--global-theme-color);
+    font-weight: 600;
+  }
+
+  .publication-resources {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin-top: 0.15rem;
+
+    a {
+      max-width: 100%;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .scholar-citation-badge img {
+      display: block;
+      height: 20px;
+    }
+  }
+
+  .publication-highlight {
+    margin-top: 0.25rem;
+    font-weight: 600;
+  }
+
+  [data-featured-record] .publication-highlight {
+    color: #2770ab;
+    font-weight: inherit;
+
+    b {
+      font-weight: 500;
+    }
+  }
+
+  .publication-note a,
+  .publication-highlight a {
+    text-decoration: underline;
+  }
+}
+
+html[data-theme="dark"] [data-featured-record] .publication-highlight {
+  color: #78b9ed;
+}
+
 .publication-explorer {
   --publication-control-border: var(--global-divider-color);
 
@@ -875,9 +1007,12 @@ footer.sticky-bottom {
   }
 
   .publication-status {
-    margin-top: 0.55rem;
-    color: var(--global-text-color-light);
+    color: var(--global-text-color);
     font-size: 0.84rem;
+
+    &:not([hidden]) {
+      margin-top: 0.55rem;
+    }
   }
 
   .publication-year-group[hidden],

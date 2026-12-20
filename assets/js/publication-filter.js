@@ -37,6 +37,8 @@
   function setDropdownLabel(button) {
     const dropdown = button.closest("[data-filter-dropdown]");
     dropdown.querySelector("[data-filter-label]").textContent = button.textContent.trim();
+    const name = button.hasAttribute("data-research-line-filter") ? "Research topic" : "Subtopic";
+    dropdown.querySelector("[data-filter-trigger]").setAttribute("aria-label", `${name}: ${button.textContent.trim()}`);
     closeDropdown(dropdown);
   }
 
@@ -46,6 +48,7 @@
       group.hidden = !isActive;
       if (!isActive) {
         group.querySelector("[data-filter-label]").textContent = "All";
+        group.querySelector("[data-filter-trigger]").setAttribute("aria-label", "Subtopic: All");
         closeDropdown(group);
         group.querySelectorAll("[data-subtopic-filter]").forEach((button) => button.setAttribute("aria-pressed", "false"));
       }
@@ -107,7 +110,8 @@
       group.hidden = !visibleYears.has(group.dataset.year);
     });
 
-    resultCount.textContent = `${visibleCount} publication${visibleCount === 1 ? "" : "s"}`;
+    resultCount.parentElement.hidden = selectedLine === "all";
+    resultCount.textContent = `${visibleCount} of ${items.length} publications`;
   }
 
   lineButtons.forEach((button) => {
@@ -130,6 +134,14 @@
         applyFilters();
       });
     });
+  });
+
+  // A journal extension may link to a conference paper under a different topic.
+  list.addEventListener("click", (event) => {
+    const link = event.target.closest('.publication-note a[href^="#"]');
+    if (!link) return;
+    const original = document.getElementById(link.hash.slice(1));
+    if (original && original.hidden) explorer.querySelector('[data-research-line-filter="all"]').click();
   });
 
   updateSubtopics();

@@ -1,0 +1,94 @@
+# Standalone workshop papers only. Earlier versions belong on the main publication.
+- id: W004
+  title: "MoExtend: Tuning New Experts for Modality and Task Extension"
+  year: 2024
+  type: workshop
+  venue: ACL
+  details: "Student Research Workshop, Vol. 4, 494–505"
+  status: published
+  authors:
+    - "Shanshan Zhong"
+    - "Shanghua Gao"
+    - "Zhongzhan Huang"
+    - "Wushao Wen"
+    - "Marinka Žitnik"
+    - "Pan Zhou"
+  corresponding:
+    - "Pan Zhou"
+  research_line: learning-frameworks
+  subtopic: multimodal-learning-agent
+  keywords: "modality extension, task extension, mixture of experts"
+  links:
+    Paper: "https://aclanthology.org/2024.acl-srw.53/"
+
+- id: W003
+  title: "Dimension-Reduced Adaptive Gradient Method"
+  year: 2022
+  type: workshop
+  venue: NeurIPS
+  details: "Workshop on Optimization for Machine Learning (OPT, Poster)"
+  status: non-archival
+  authors:
+    - "Jingyang Li"
+    - "Pan Zhou"
+    - "Kuangyu Ding"
+    - "Kim-Chuan Toh"
+    - "Yinyu Ye"
+  research_line: efficiency-optimization
+  subtopic: optimization-theory
+  keywords: "optimization, adaptive gradient, dimension reduction"
+  links:
+    Paper: "https://opt-ml.org/papers/2022/paper83.pdf"
+
+- id: W002
+  title: "Transformed Autoencoder: Pre-training with Mask-Free Encoder and Transformed Decoder"
+  year: 2022
+  type: workshop
+  venue: NeurIPS
+  details: "Workshop on Self-Supervised Learning: Theory and Practice (SSL)"
+  status: non-archival
+  authors:
+    - "Yichen Zhou"
+    - "Pan Zhou"
+    - "Chenyang Si"
+    - "Weihao Yu"
+    - "Teck Khim Ng"
+    - "Shuicheng Yan"
+  research_line: learning-frameworks
+  subtopic: representation-generalization
+  keywords: "autoencoder, self-supervised learning, representation learning"
+  links:
+    Paper: "https://sslneurips22.github.io/paper_pdfs/paper_17.pdf"
+
+- id: W001
+  anchor: pub-2022-mugs-a-multi-granular-self-supervised-learning-framework
+  title: "Mugs: A Multi-Granular Self-Supervised Learning Framework"
+  year: 2022
+  type: workshop
+  venue: NeurIPS
+  details: "Workshop on Self-Supervised Learning: Theory and Practice (SSL)"
+  status: non-archival
+  authors:
+    - "Pan Zhou"
+    - "Yichen Zhou"
+    - "Chenyang Si"
+    - "Weihao Yu"
+    - "Teck Khim Ng"
+    - "Shuicheng Yan"
+  equal:
+    - "Pan Zhou"
+    - "Yichen Zhou"
+    - "Chenyang Si"
+  research_line: learning-frameworks
+  subtopic: representation-generalization
+  keywords: "representation learning, generalization, learning framework, self-supervised learning"
+  stars: "sail-sg/mugs"
+  badge:
+    image: "https://img.shields.io/badge/ImageNet--1K%20Linear-SOTA%2082.1%25%20%28Mar%202022%29-blue.svg"
+    alt: "Mugs SOTA linear probing accuracy 82.1 percent on ImageNet-1K in March 2022"
+    url: "https://arxiv.org/abs/2203.14415"
+  highlight_html: "Top linear probing and KNN performance on ImageNet without extra data"
+  links:
+    Paper: "https://sslneurips22.github.io/paper_pdfs/paper_18.pdf"
+    arXiv: "https://arxiv.org/abs/2203.14415"
+    Code: "https://github.com/sail-sg/mugs"

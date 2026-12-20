@@ -1,2 +1,6 @@
+#!/usr/bin/env bash
+set -e
+
 bundle exec ruby scripts/validate_publications.rb
 bundle exec jekyll build --lsi
+bundle exec ruby scripts/validate_publications.rb --rendered

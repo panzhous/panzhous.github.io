@@ -1,0 +1,68 @@
+# Display order and commentary only. Author roles, venues and resource URLs come from publications.yml.
+# Badge slugs and Scholar article IDs match scripts/update_google_scholar_badges.py.
+- id: P031
+  badge: metaformer-original
+  scholar_id: "mB3voiENLucC"
+  links: [arXiv, Code]
+  highlight_html: >-
+    <b>replacing attention with simple pooling still achieves high performance, breaking "attention is all you need" and revealing network design principle</b>
+
+- id: P025
+  badge: pcl
+  scholar_id: "Zph67rFs4hoC"
+  links: [PDF, Code, BibTeX, Blog]
+  highlight_html: >-
+    <b>the first clustering contrastive learning method to learn high-level semantics, i.e., data cluster structure</b>
+
+- id: P044
+  badge: mdt
+  scholar_id: "lSLTfruPkqcC"
+  links: [arXiv, Code]
+  highlight_html: >-
+    <b>SoTA image generative model</b> on ImageNet 256x256; <b>13x faster learning speed</b> than <a href="https://arxiv.org/abs/2212.09748">DiT</a> (core of <a href="https://openai.com/sora">SORA</a>)
+
+- id: P056
+  badge: consistent3d
+  scholar_id: "fPk4N6BV_jEC"
+  links: [arXiv, Code]
+  highlight_html: >-
+    <b>the first ODE-sampling guided Score Distillation Sampling</b> for 3D generation
+
+- id: P063
+  badge: adan
+  scholar_id: "TFP_iSt0sucC"
+  links: [arXiv, Code]
+  highlight_html: >-
+    <b>2X-faster and SoTA optimizer on 15+ networks</b> like ResNet, ConvNext, ViT, Swin, MAE, BERT, GPT2, LLAMA, Dreamfusion, DiT, PPO in RL, etc.
+    <b>Included by popular deep-learning codebases</b> like <a href="https://github.com/NVIDIA/NeMo/blob/main/nemo/core/optim/adan.py">NVIDIA NeMo</a> for LLM, <a href="https://github.com/huggingface/pytorch-image-models/blob/main/timm/optim/adan.py">HuggingFace Timm</a>
+    and <a href="https://github.com/open-mmlab/mmpretrain/blob/dev-1.x/mmcls/engine/optimizers/adan_t.py">OpenMMLab</a> for CV tasks, <a href="https://github.com/Jittor/jittor/blob/master/python/jittor/optim/algorithms/adan.py">Jittor of Tsinghua University</a> for 3D.
+
+- id: P051
+  badge: win
+  scholar_id: "bFI3QPDXJZMC"
+  links: [PDF, Code]
+  highlight_html: >-
+    <b>accelerate AdamW/Adam/LAMB/SGD by 1.5x on vision and language modeling tasks.</b>
+
+- id: P072
+  badge: loco
+  scholar_id: "Mojj43d5GZwC"
+  links: [arXiv, Code]
+  highlight_html: >-
+    <b>On Megatron-LM and FSDP, LoCo significantly improves communication efficiency, e.g., +14% to +40% improvement on Adam's overall training speed without performance degradation on LLaMAs and MoEs.
+    LoCo has been included by the popular <a href="https://github.com/deepspeedai/DeepSpeed/pull/6730">DeepSpeed</a> codebase.</b>
+
+- id: P059
+  badge: adamw
+  scholar_id: "ns9cj8rnVeAC"
+  links: [PDF, Supplement]
+  highlight_html: >-
+    <b>the first theory to establish the convergence rate and generalization bound of AdamW</b>
+
+- id: P019
+  badge: sgd-generalization
+  scholar_id: "4TOpqqG69KYC"
+  links: [PDF, arXiv, Supplement, Code, BibTeX, Slides, Poster]
+  hide_stars: true
+  highlight_html: >-
+    <b>the first theory to explain "why SGD generalizes better than ADAM in deep learning"</b>

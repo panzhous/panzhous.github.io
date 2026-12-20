@@ -1,6 +1,10 @@
-@article{zhou2019RPIDER,
+@article{zhou2021RSPIDER,
   title={Faster First-Order Methods for Stochastic Non-Convex Optimization on Riemannian Manifolds},
-  author={Pan Zhou and Xiaotong Yuan and and Shuicheng Yan and Jiashi Feng},
+  author={Pan Zhou and Xiao-Tong Yuan and Shuicheng Yan and Jiashi Feng},
   journal={IEEE Transactions on Pattern Analysis and Machine Intelligence},
-  year={2019}
+  volume={43},
+  number={2},
+  pages={459--472},
+  year={2021},
+  doi={10.1109/TPAMI.2019.2933841}
 }

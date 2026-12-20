@@ -54,6 +54,8 @@ jobs:
           # removed md files that include liquid tags
           # These sites reject automated link checkers despite serving the
           # linked pages in browsers, so exclude only those known domains.
+          # P009 resolves to Wiley, which returns 403 to automated checks.
+          # Limit this exception to that exact DOI.
           args: >-
             --root-dir .
             --accept '200..=399'
@@ -65,9 +67,11 @@ jobs:
             --exclude-path node_modules
             --exclude '^https://www\.csc\.edu\.cn/'
             --exclude '^https://dl\.acm\.org/'
+            --exclude '^https://doi\.org/10\.1049/cje\.2018\.05\.011$'
             --exclude '^https://openreview\.net/'
             --exclude '^https://scholar\.google\.(com|com\.sg)/'
             --exclude '^https://openai\.com/sora/?$'
             --exclude '^https://paperswithcode2\.com/'
             --verbose --no-progress
             './**/*.md' './**/*.html'
+            '_data/publications.yml' '_data/featured_publications.yml' '_data/workshops.yml' '_data/books_patents.yml'

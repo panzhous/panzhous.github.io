@@ -1,9 +1,10 @@
 @article{zhou2017tctf,
   title={Tensor Factorization for Low-Rank Tensor Completion},
-  author={P. Zhou and C. Lu and Z. Lin and C. Zhang},
+  author={Pan Zhou and Canyi Lu and Zhouchen Lin and Chao Zhang},
   journal={IEEE Transactions on Image Processing},
-  pages={},
-  year={2017},
-  volume={},
-  number={}
+  volume={27},
+  number={3},
+  pages={1152--1163},
+  year={2018},
+  doi={10.1109/TIP.2017.2762595}
 }

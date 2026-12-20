@@ -1,0 +1,59 @@
+# Book chapters and granted patents, in display order.
+- id: B01
+  title: "Tensor Principal Component Analysis"
+  authors:
+    - "Pan Zhou"
+    - "Canyi Lu"
+    - "Zhouchen Lin"
+  type: chapter
+  year: 2022
+  venue: "Tensors for Data Processing: Theory, Methods, and Applications"
+  editor: "Yipeng Liu"
+  details: "chapter 6, pp. 153–213. Academic Press"
+  links:
+    DOI: "https://doi.org/10.1016/B978-0-12-824447-0.00012-1"
+
+- id: US02
+  title: "Systems and Methods for Contrastive Learning with Self-Labeling Refinement"
+  authors:
+    - "Pan Zhou"
+    - "Caiming Xiong"
+    - "Chu Hong Hoi"
+  type: patent
+  year: 2026
+  venue: US12530587B2
+  granted: "20 January 2026"
+  details: "Application 17/375,728, filed 14 July 2021. Published as US20220269946A1 on 25 August 2022."
+  links:
+    Google Patents: "https://patents.google.com/patent/US12530587B2/en"
+    Application PDF: "https://patentimages.storage.googleapis.com/26/48/86/29fb78a23ee73c/US20220269946A1.pdf"
+
+- id: US03
+  title: "System and Method for Differential Architecture Search for Neural Networks"
+  authors:
+    - "Pan Zhou"
+    - "Chu Hong Hoi"
+  type: patent
+  year: 2026
+  venue: US12530560B2
+  granted: "20 January 2026"
+  details: "Application 17/072,485, filed 16 October 2020. Published as US20210383188A1 on 9 December 2021."
+  links:
+    Google Patents: "https://patents.google.com/patent/US12530560B2/en"
+    Application PDF: "https://patentimages.storage.googleapis.com/ea/8a/b2/ed2e17a1d3937e/US20210383188A1.pdf"
+
+- id: US01
+  title: "Neural Network Based Scene Text Recognition"
+  authors:
+    - "Pan Zhou"
+    - "Peng Tang"
+    - "Ran Xu"
+    - "Chu Hong Hoi"
+  type: patent
+  year: 2024
+  venue: US11915500B2
+  granted: "27 February 2024"
+  details: "Application 17/161,378, filed 28 January 2021. Published as US20220237403A1 on 28 July 2022."
+  links:
+    Google Patents: "https://patents.google.com/patent/US11915500B2/en"
+    Application PDF: "https://patentimages.storage.googleapis.com/2c/b3/d2/d0a3dcc343b870/US20220237403A1.pdf"
