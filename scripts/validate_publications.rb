@@ -2,137 +2,187 @@
 
 require "yaml"
 require "nokogiri"
+require "uri"
 
 ROOT = File.expand_path("..", __dir__)
-SOURCE_PATH = File.join(ROOT, "_pages", "publication.md")
-TAXONOMY_PATH = File.join(ROOT, "_data", "publication_taxonomy.yml")
 
-source = File.read(SOURCE_PATH, encoding: "UTF-8")
-taxonomy = YAML.safe_load_file(TAXONOMY_PATH)
+def data(name)
+  rows = YAML.safe_load_file(File.join(ROOT, "_data", "#{name}.yml"))
+  abort "#{name}.yml must contain a list of records" unless rows.is_a?(Array) && rows.all?(Hash)
+  rows
+end
 
-full_section = source[
-  /<h2[^>]*id=["']full-publications["'][^>]*>.*?<\/h2>(.*?)<h2[^>]*id=["']books-and-patents["']/m,
-  1
-]
-abort "Could not find the Full Publications section" unless full_section
+def valid_url?(url)
+  return false unless url.is_a?(String) && !url.empty?
 
-fragment = Nokogiri::HTML.fragment(full_section)
-publication_list = fragment.at_css("[data-publication-list]")
-abort "Could not find the Full Publications list" unless publication_list
+  uri = URI.parse(url)
+  return !uri.host.to_s.empty? if uri.is_a?(URI::HTTP)
+  return false unless url.start_with?("../assets/", "/assets/")
 
-page_fragment = Nokogiri::HTML.fragment(source)
-publication_sequence = page_fragment.at_css(".publication-sequence")
-abort "Could not find the shared publication numbering sequence" unless publication_sequence
+  path = URI::DEFAULT_PARSER.unescape(uri.path).sub(%r{\A(?:\.\.)?/}, "")
+  file = File.expand_path(path, ROOT)
+  file.start_with?(File.join(ROOT, "assets/")) && File.file?(file)
+rescue URI::InvalidURIError, ArgumentError
+  false
+end
 
-sequence_publication_list = publication_sequence.at_css("[data-publication-list]")
-books_and_patents = publication_sequence.at_css("#books-and-patents + ol.biblist")
-abort "Full Publications must be inside the shared publication numbering sequence" unless sequence_publication_list
-abort "Books and Patents must be inside the shared publication numbering sequence" unless books_and_patents
+def anchor(row)
+  row.fetch("anchor", row["id"])
+end
 
-full_publications = publication_list.inner_html
+def normalized(text)
+  text.to_s.gsub(/[[:space:]]+/, " ").strip
+end
 
-lines = taxonomy.to_h { |line| [line.fetch("id"), line] }
-subtopics = taxonomy.flat_map { |line| line.fetch("subtopics") }.to_h { |topic| [topic.fetch("id"), topic] }
+papers = data("publications")
+featured = data("featured_publications")
+workshops = data("workshops")
+books = data("books_patents")
+records = papers + workshops + books
+topics = data("publication_taxonomy").to_h { |line| [line.fetch("id"), line.fetch("subtopics").map { |s| s.fetch("id") }] }
+by_id = records.to_h { |row| [row["id"], row] }
 errors = []
-entries = []
-current_year = nil
-publication_lines = full_publications.lines
-heading_years = []
 
-numbered_items = publication_sequence.css("ol.biblist > li")
-expected_numbered_items = sequence_publication_list.css(".publication-item").length + books_and_patents.xpath("./li").length
-if numbered_items.length != expected_numbered_items
-  errors << "Expected #{expected_numbered_items} continuously numbered items, found #{numbered_items.length}"
+featured_ids = featured.map { |item| item["id"] }
+errors << "Duplicate featured publications" unless featured_ids.uniq == featured_ids
+featured.each do |item|
+  id = item["id"]
+  paper = papers.find { |p| p["id"] == id }
+  unless paper
+    errors << "#{id}: missing Full Publications entry for Featured"
+    next
+  end
+  unless item["links"].is_a?(Array) && (item["links"] - paper.fetch("links", {}).keys).empty?
+    errors << "#{id}: unknown featured link"
+  end
+  errors << "#{id}: missing featured highlight" if normalized(item["highlight_html"]).empty?
+  errors << "#{id}: missing Scholar ID" if normalized(item["scholar_id"]).empty?
+  errors << "#{id}: missing citation badge" unless valid_url?("/assets/img/scholar-citations/#{item['badge']}.svg")
 end
 
-year_groups = publication_list.xpath("./section[@data-publication-year-group]")
-errors << "Expected 11 publication year groups, found #{year_groups.length}" unless year_groups.length == 11
-year_groups.each do |group|
-  year = group["data-year"]
-  heading = group.at_xpath("./h3[contains(concat(' ', normalize-space(@class), ' '), ' publication-year ')]")
-  ordered_list = group.at_xpath("./ol[contains(concat(' ', normalize-space(@class), ' '), ' biblist ')]")
-  errors << "Year group #{year.inspect}: missing direct publication heading" unless heading
-  errors << "Year group #{year.inspect}: heading id does not match" unless heading&.[]("id") == "publications-#{year}"
-  errors << "Year group #{year.inspect}: missing direct ordered list" unless ordered_list
-  if ordered_list
-    invalid_children = ordered_list.element_children.reject { |child| child.name == "li" }
-    errors << "Year group #{year.inspect}: ordered list has non-list-item children" unless invalid_children.empty?
+{ "Full Publications" => [papers, %w[conference journal]], "Workshops" => [workshops, %w[workshop]],
+  "Books and Patents" => [books, %w[chapter patent]] }.each do |section, (rows, types)|
+  errors << "#{section}: empty list" if rows.empty?
+  rows.each do |row|
+    id = row["id"] || row["title"]
+    type = row["type"]
+    errors << "#{id}: wrong type for #{section}" unless types.include?(type)
+    %w[id title venue].each do |key|
+      errors << "#{id}: missing #{key}" if normalized(row[key]).empty?
+    end
+    errors << "#{id}: invalid year" unless row["year"].is_a?(Integer) && row["year"].between?(1000, 9999)
+    authors = row["authors"]
+    unless authors.is_a?(Array) && authors.count("Pan Zhou") == 1 && authors.all? { |a| a.is_a?(String) && !a.strip.empty? }
+      errors << "#{id}: check author list"
+      next
+    end
+    %w[corresponding equal].each do |role|
+      names = row.fetch(role, [])
+      errors << "#{id}: invalid #{role} authors" unless names.is_a?(Array) && (names - authors).empty?
+    end
+
+    links = row.fetch("links", {})
+    errors << "#{id}: invalid links" unless links.is_a?(Hash) && links.all? { |label, url| !normalized(label).empty? && valid_url?(url) }
+    if (badge = row["badge"])
+      errors << "#{id}: incomplete badge" unless valid_url?(badge["image"]) && valid_url?(badge["url"]) && !normalized(badge["alt"]).empty?
+    end
+    if (earlier = row["earlier_workshop"])
+      errors << "#{id}: invalid workshop reference" unless valid_url?(earlier["url"]) && !normalized(earlier["name"]).empty?
+    end
+    if (original = row["extended_from"])
+      errors << "#{id}: expected a conference paper for #{original}" unless type == "journal" && by_id.dig(original, "type") == "conference"
+    end
+    if type == "patent"
+      errors << "#{id}: missing grant date" if normalized(row["granted"]).empty?
+    end
+    next if rows.equal?(books)
+
+    statuses = type == "workshop" ? %w[published non-archival] : %w[published accepted]
+    errors << "#{id}: invalid publication status" unless statuses.include?(row["status"])
+    next if type == "workshop" && !row.key?("research_line")
+
+    allowed = topics[row["research_line"]]
+    if allowed.nil?
+      errors << "#{id}: unknown research line"
+    elsif allowed.empty? ? row.key?("subtopic") : !allowed.include?(row["subtopic"])
+      errors << "#{id}: invalid subtopic for #{row['research_line']}"
+    end
   end
 end
 
-full_publications.scan(/<h3([^>]*)>\s*<a name=['"](\d{4})['"]>/m).each do |attribute_text, anchor_year|
-  attributes = attribute_text.scan(/([a-z-]+)="([^"]*)"/).to_h
-  heading_years << anchor_year
-  errors << "Year #{anchor_year}: class must include publication-year" unless attributes.fetch("class", "").split.include?("publication-year")
-  errors << "Year #{anchor_year}: data-year #{attributes['data-year'].inspect} does not match its anchor" unless attributes["data-year"] == anchor_year
+records.map { |row| row["id"] }.tally.each { |id, n| errors << "duplicate ID #{id}" if n > 1 }
+records.map { |row| anchor(row) }.tally.each { |key, n| errors << "duplicate anchor #{key}" if n > 1 }
+records.group_by { |row| [row["title"], row["venue"], row["year"]] }.each_value do |group|
+  errors << "duplicate publication #{group.first['title']}" if group.length > 1
 end
+abort errors.join("\n") unless errors.empty?
 
-heading_years.tally.select { |_year, count| count > 1 }.each_key do |year|
-  errors << "duplicate year heading #{year.inspect}"
-end
+if ARGV.include?("--rendered")
+  html = File.read(File.join(ROOT, "_site/publication/index.html"), encoding: "UTF-8")
+  page = Nokogiri::HTML5(html)
+  sequence = page.at_css(".publication-sequence") or abort "Missing shared numbering sequence"
+  legends = page.css(".publication-legend")
+  unless legends.length == 1 && legends.first.css("sup").map(&:text) == %w[c e] && page.at_css(".publication-intro .publication-legend")
+    errors << "Expected one shared c/e legend above Featured Publications"
+  end
+  selections = page.css("#featured-publications + ol > li")
+  errors << "Unexpected featured publication order" unless selections.map { |li| li["data-featured-record"] } == featured_ids
+  selections.zip(featured).each do |li, item|
+    next unless item
 
-publication_lines.each_with_index do |line, line_index|
-  current_year = Regexp.last_match(1) if line.match(/<a name=['"](\d{4})['"]>/)
-  next unless line.include?("<li")
-
-  attributes = line.scan(/([a-z-]+)="([^"]*)"/).to_h
-  entries << attributes
-  title = publication_lines[line_index..]
-    &.join
-    &.match(/<strong>(.*?)<\/strong>/m)
-    &.captures
-    &.first
-    &.gsub(/<[^>]+>/, "")
-    &.gsub(/\s+/, " ")
-    &.strip || "entry near line #{line_index + 1}"
-
-  required = %w[id class data-year data-research-line data-keywords]
-  required.each do |attribute|
-    errors << "#{title}: missing #{attribute}" if attributes[attribute].to_s.empty?
+    id = item["id"]
+    original = sequence.at_xpath(".//li[@data-record=$id]", nil, id: id)
+    %w[title authors venue].each do |field|
+      selector = ".publication-#{field}"
+      shared = original&.at_css(selector)
+      errors << "#{id}: inconsistent featured #{field}" unless shared && shared.inner_html == li.at_css(selector)&.inner_html
+    end
+    note = Nokogiri::HTML5.fragment(item["highlight_html"]).text
+    errors << "#{id}: missing featured highlight" unless normalized(li.at_css(".publication-highlight")&.text) == normalized(note)
+    badge = li.at_css(".scholar-citation-badge")
+    unless badge && badge["href"].to_s.end_with?(":#{item['scholar_id']}") && badge.at_css("img")&.[]("src").to_s.end_with?("/#{item['badge']}.svg")
+      errors << "#{id}: incorrect featured citation badge"
+    end
+  end
+  years = papers.group_by { |paper| paper["year"] }.sort.reverse
+  groups = sequence.css("[data-publication-list] > section[data-publication-year-group]")
+  expected = years.map { |year, _| year.to_s }
+  errors << "Unexpected publication year groups" unless groups.map { |g| g["data-year"] } == expected
+  groups.each do |group|
+    year = group["data-year"]
+    errors << "Missing heading for #{year}" unless group.at_css("h3#publications-#{year}")
+    errors << "Wrong year in #{year}" unless group.css("li").all? { |li| li["data-year"] == year }
   end
 
-  errors << "#{title}: class must include publication-item" unless attributes.fetch("class", "").split.include?("publication-item")
-  errors << "#{title}: data-year #{attributes['data-year'].inspect} does not match heading #{current_year.inspect}" unless attributes["data-year"] == current_year
-
-  research_line = lines[attributes["data-research-line"]]
-  errors << "#{title}: unknown research line #{attributes['data-research-line'].inspect}" unless research_line
-
-  subtopic = attributes["data-subtopic"]
-  if attributes["data-research-line"] == "architecture-design"
-    errors << "#{title}: Architecture Design must not have data-subtopic" unless subtopic.to_s.empty?
-  elsif research_line
-    errors << "#{title}: missing data-subtopic" if subtopic.to_s.empty?
-    allowed = research_line.fetch("subtopics").map { |topic| topic.fetch("id") }
-    errors << "#{title}: #{subtopic.inspect} is not a subtopic of #{research_line.fetch('label')}" unless allowed.include?(subtopic)
+  { "full-publications" => ["[data-publication-list] .publication-item", years.flat_map(&:last)],
+    "workshops" => ["#workshops + ol.biblist > li", workshops],
+    "books-and-patents" => ["#books-and-patents + ol.biblist > li", books] }.each do |section, (selector, rows)|
+    heading = sequence.at_css("##{section}")
+    errors << "#{section}: incorrect count" unless heading&.text&.include?("(#{rows.size})")
+    entries = sequence.css(selector)
+    errors << "#{section}: incorrect entries or order" unless entries.map { |li| li["data-record"] } == rows.map { |r| r["id"] }
   end
-
-  keywords = attributes.fetch("data-keywords", "").split(",").map(&:strip).reject(&:empty?)
-  errors << "#{title}: add at least three comma-separated keywords" if keywords.length < 3
-end
-
-ids = entries.filter_map { |entry| entry["id"] }
-ids.tally.select { |_id, count| count > 1 }.each_key do |id|
-  errors << "duplicate publication id #{id.inspect}"
-end
-
-entry_years = entries.filter_map { |entry| entry["data-year"] }.uniq
-(entry_years - heading_years).each { |year| errors << "missing year heading for #{year}" }
-
-errors << "No publication entries found" if entries.empty?
-errors << "No publication year headings found" if heading_years.empty?
-
-unless errors.empty?
-  warn errors.map { |error| "ERROR: #{error}" }.join("\n")
-  exit 1
-end
-
-counts = entries.group_by { |entry| entry.fetch("data-research-line") }.transform_values(&:length)
-puts "Validated #{entries.length} full publications."
-taxonomy.each do |research_line|
-  id = research_line.fetch("id")
-  puts "- #{research_line.fetch('label')}: #{counts.fetch(id, 0)}"
-  research_line.fetch("subtopics").each do |subtopic|
-    count = entries.count { |entry| entry["data-subtopic"] == subtopic.fetch("id") }
-    puts "  - #{subtopic.fetch('label')}: #{count}"
+  entries = sequence.css("ol.biblist > li")
+  errors << "Unexpected number of items in sequence" unless entries.length == records.length
+  errors << "Invalid list structure" if sequence.css("ol.biblist > :not(li)").any?
+  entries.each do |li|
+    id = li["data-record"]
+    row = by_id.fetch(id)
+    errors << "#{id}: wrong anchor" unless li["id"] == anchor(row)
+    errors << "#{id}: wrong title" unless normalized(li.at_css(".publication-title")&.text) == normalized(row["title"])
+    if row["highlight_html"]
+      note = Nokogiri::HTML5.fragment(row["highlight_html"]).text
+      errors << "#{id}: missing highlight" unless normalized(li.at_css(".publication-highlight")&.text) == normalized(note)
+    end
+    li.css("a").each do |link|
+      url = link["href"].to_s
+      valid = url.start_with?("#") ? page.at_xpath("//*[@id=$id]", nil, id: url.delete_prefix("#")) : valid_url?(url)
+      errors << "#{id}: broken link #{url}" unless valid
+    end
   end
+  abort errors.join("\n") unless errors.empty?
+  puts "Verified #{featured.size} featured entries against Full Publications and one shared c/e legend."
+  puts "Verified #{entries.size} rendered records in one sequence (#{years.size} publication years)."
 end
+
+puts "Validated #{papers.size} full publications, #{workshops.size} workshops, #{books.size} books and patents."

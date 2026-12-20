@@ -1,6 +1,10 @@
 @article{zhou2021,
   title={A Hybrid Stochastic-Deterministic Minibatch Proximal Gradient Method for Efficient Optimization and Generalization},
-  author={Pan Zhou and XiaoTong Yuan and Zhouchen Lin and Steven Hoi},
+  author={Pan Zhou and Xiao-Tong Yuan and Zhouchen Lin and Steven C. H. Hoi},
   journal={IEEE Transactions on Pattern Analysis and Machine Intelligence},
-  year={2021}
+  volume={44},
+  number={10},
+  pages={5933--5946},
+  year={2022},
+  doi={10.1109/TPAMI.2021.3087328}
 }
