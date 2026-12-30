@@ -16,4 +16,4 @@ nav_order: 4
 
 - Neural Network (NUS EE5904R/ME5404) at National University of Singapore, Spring 2018
 - Microprocessor System (NUS CG3207) at National University of Singapore, Fall 2018 & Spring 2019
-- Digital Image Processing (PKU 04830320) at Peking University, Fall 2012
+- Digital Image Processing (PKU 04830320) at Peking University, Fall 2014
